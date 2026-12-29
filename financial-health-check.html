@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年终理财健康度体检</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --primary: #2d6a4f;
+    --primary-light: #40916c;
+    --primary-dark: #1b4332;
+    --accent: #d4a373;
+    --accent-light: #e9c46a;
+    --bg: #fefcf3;
+    --card-bg: #ffffff;
+    --text: #2b2d42;
+    --text-light: #6c757d;
+    --border: #e8e4da;
+    --danger: #e63946;
+    --warning: #f4a261;
+    --success: #2a9d8f;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(45,106,79,0.08);
+    --shadow-hover: 0 8px 32px rgba(45,106,79,0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+    padding: 48px 24px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 70%, rgba(212,163,115,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(233,196,106,0.1) 0%, transparent 50%);
+    animation: float 20s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-20px, 10px) rotate(3deg); }
+  }
+  .header-content { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+  .header-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+  .header h1 {
+    font-size: 32px; font-weight: 700; color: #fff;
+    letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .header p {
+    font-size: 15px; color: rgba(255,255,255,0.85);
+    font-weight: 300; max-width: 480px; margin: 0 auto;
+  }
+
+  /* Progress Bar */
+  .progress-wrap {
+    max-width: 680px; margin: -28px auto 32px; padding: 0 24px;
+    position: relative; z-index: 2;
+  }
+  .progress-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    padding: 20px 28px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .progress-label { font-size: 13px; font-weight: 500; color: var(--primary); white-space: nowrap; }
+  .progress-bar { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 4px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); width: 0%;
+  }
+  .progress-text { font-size: 13px; font-weight: 700; color: var(--primary); min-width: 40px; text-align: right; }
+
+  /* Main Container */
+  .container { max-width: 680px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* Section */
+  .section {
+    background: var(--card-bg); border-radius: var(--radius);
+    padding: 32px; margin-bottom: 24px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+    transition: box-shadow 0.3s ease;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .section:hover { box-shadow: var(--shadow-hover); }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.3s; }
+
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .section-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .section-title { font-size: 18px; font-weight: 700; color: var(--text); }
+  .section-subtitle { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+  .section-score {
+    margin-left: auto; font-size: 13px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+    background: var(--border); color: var(--text-light);
+    transition: all 0.3s ease;
+  }
+  .section-score.active { background: var(--primary); color: #fff; }
+
+  /* Question */
+  .question { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px dashed var(--border); }
+  .question:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .q-text { font-size: 15px; font-weight: 500; margin-bottom: 14px; color: var(--text); }
+  .q-number {
+    display: inline-block; width: 24px; height: 24px; line-height: 24px;
+    text-align: center; border-radius: 50%; font-size: 12px; font-weight: 700;
+    background: var(--primary); color: #fff; margin-right: 8px; flex-shrink: 0;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; border-radius: 12px;
+    border: 2px solid var(--border); cursor: pointer;
+    transition: all 0.25s ease; position: relative; overflow: hidden;
+  }
+  .option:hover { border-color: var(--primary-light); background: rgba(45,106,79,0.03); }
+  .option.selected {
+    border-color: var(--primary); background: rgba(45,106,79,0.06);
+  }
+  .option.selected .radio-dot { background: var(--primary); border-color: var(--primary); }
+  .option.selected .radio-dot::after { transform: scale(1); }
+  .radio-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s ease;
+  }
+  .radio-dot::after {
+    content: '✓'; color: #fff; font-size: 12px; font-weight: 700;
+    transform: scale(0); transition: transform 0.2s ease;
+  }
+  .option-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+  .option-tag {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px; white-space: nowrap;
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  .option.selected .option-tag { opacity: 1; }
+  .tag-high { background: rgba(42,157,143,0.12); color: var(--success); }
+  .tag-mid { background: rgba(244,162,97,0.12); color: var(--warning); }
+  .tag-low { background: rgba(230,57,70,0.12); color: var(--danger); }
+
+  /* Submit Button */
+  .submit-wrap { text-align: center; margin-top: 36px; }
+  .submit-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 18px 56px; border: none; border-radius: 60px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff; font-size: 17px; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px;
+    box-shadow: 0 8px 32px rgba(45,106,79,0.3);
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(45,106,79,0.4);
+  }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled {
+    opacity: 0.5; cursor: not-allowed; transform: none;
+    box-shadow: none;
+  }
+  .submit-btn::after {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+  .submit-btn:hover::after { left: 100%; }
+
+  /* Result Panel */
+  .result-panel {
+    display: none; background: var(--card-bg); border-radius: var(--radius);
+    padding: 40px 32px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    text-align: center; margin-bottom: 24px;
+    animation: fadeUp 0.6s ease forwards;
+  }
+  .result-panel.show { display: block; }
+
+  .score-ring {
+    width: 200px; height: 200px; margin: 0 auto 28px;
+    position: relative;
+  }
+  .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-ring circle {
+    fill: none; stroke-width: 10; stroke-linecap: round;
+  }
+  .ring-bg { stroke: var(--border); }
+  .ring-fill {
+    stroke: var(--primary);
+    stroke-dasharray: 565; stroke-dashoffset: 565;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .score-value {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .score-num { font-size: 52px; font-weight: 700; color: var(--primary); line-height: 1; }
+  .score-unit { font-size: 14px; color: var(--text-light); margin-top: 4px; }
+
+  .grade-badge {
+    display: inline-block; padding: 8px 28px; border-radius: 30px;
+    font-size: 18px; font-weight: 700; margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+  .grade-excellent { background: rgba(42,157,143,0.12); color: var(--success); }
+  .grade-good { background: rgba(45,106,79,0.12); color: var(--primary); }
+  .grade-fair { background: rgba(244,162,97,0.12); color: var(--warning); }
+  .grade-poor { background: rgba(230,57,70,0.12); color: var(--danger); }
+
+  .result-desc {
+    font-size: 15px; color: var(--text-light); max-width: 480px;
+    margin: 0 auto 28px; line-height: 1.8;
+  }
+
+  /* Dimension Bars */
+  .dim-bars { text-align: left; max-width: 520px; margin: 0 auto; }
+  .dim-item { margin-bottom: 16px; }
+  .dim-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 500; margin-bottom: 6px;
+  }
+  .dim-name { display: flex; align-items: center; gap: 6px; }
+  .dim-val { font-weight: 700; color: var(--primary); }
+  .dim-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .dim-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* Suggestions */
+  .suggestions {
+    text-align: left; max-width: 520px; margin: 28px auto 0;
+    background: rgba(45,106,79,0.04); border-radius: 12px; padding: 24px;
+  }
+  .sug-title {
+    font-size: 15px; font-weight: 700; color: var(--primary);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .sug-list { list-style: none; }
+  .sug-list li {
+    font-size: 14px; color: var(--text); padding: 8px 0;
+    padding-left: 20px; position: relative; line-height: 1.6;
+  }
+  .sug-list li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--accent); font-weight: 700;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding: 32px 24px; font-size: 12px;
+    color: var(--text-light); opacity: 0.7;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .header { padding: 36px 20px 44px; }
+    .header h1 { font-size: 24px; }
+    .section { padding: 24px 20px; }
+    .progress-card { padding: 16px 20px; }
+    .submit-btn { padding: 16px 44px; font-size: 15px; }
+    .score-ring { width: 160px; height: 160px; }
+    .score-num { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-content">
+    <span class="header-icon">🏦</span>
+    <h1>年终理财健康度体检</h1>
+    <p>回顾这一年的财务状态，用 6 个维度、18 道题目<br>为你的钱包做一次全面体检</p>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-card">
+    <span class="progress-label">答题进度</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-text" id="progressText">0%</span>
+  </div>
+</div>
+
+<div class="container" id="quizContainer">
+
+  <!-- Section 1: 收支管理 -->
+  <div class="section" data-section="0">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(45,106,79,0.1);color:var(--primary);">💰</div>
+      <div>
+        <div class="section-title">收支管理</div>
+        <div class="section-subtitle">你的现金流是否健康有序</div>
+      </div>
+      <div class="section-score" id="secScore0">未答</div>
+    </div>
+    <div class="question" data-q="0">
+      <div class="q-text"><span class="q-number">1</span>你是否有记账习惯，能清楚知道每月钱花在哪里？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">坚持记账，每月复盘支出结构</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="2" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">偶尔记一下，大致了解开销</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">基本不记账，花钱凭感觉</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="1">
+      <div class="q-text"><span class="q-number">2</span>每月固定支出（房租/房贷、保险、订阅等）占收入的比例？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">低于 40%，弹性空间充足</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="2" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">40%–60%，尚可接受</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">超过 60%，压力较大</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="2">
+      <div class="q-text"><span class="q-number">3</span>今年是否有过入不敷出、需要借钱周转的月份？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">从未出现，每月都有结余</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">偶尔 1-2 个月，但很快调整</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">经常如此，已形成恶性循环</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: 应急储备 -->
+  <div class="section" data-section="1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(42,157,143,0.1);color:var(--success);">🛡️</div>
+      <div>
+        <div class="section-title">应急储备</div>
+        <div class="section-subtitle">面对突发状况的财务缓冲能力</div>
+      </div>
+      <div class="section-score" id="secScore1">未答</div>
+    </div>
+    <div class="question" data-q="3">
+      <div class="q-text"><span class="q-number">4</span>你的紧急备用金能覆盖几个月的生活开支？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">6 个月以上，安全感满满</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="2" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">3–6 个月，基本够用</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">不到 3 个月或没有</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="4">
+      <div class="q-text"><span class="q-number">5</span>备用金存放的形式是否兼顾安全与灵活？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">货币基金/活期理财，随时可取且有收益</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="2" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">全部放银行活期，安全但收益低</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">没有专门预留，用钱时临时凑</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="5">
+      <div class="q-text"><span class="q-number">6</span>如果突然失业，你能维持现有生活水平多久？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">半年以上，有充足时间转型</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">3 个月左右，需要尽快找到新工作</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">不到 1 个月，会立刻陷入困境</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: 债务健康 -->
+  <div class="section" data-section="2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(230,57,70,0.1);color:var(--danger);">📊</div>
+      <div>
+        <div class="section-title">债务健康</div>
+        <div class="section-subtitle">负债是否在可控范围内</div>
+      </div>
+      <div class="section-score" id="secScore2">未答</div>
+    </div>
+    <div class="question" data-q="6">
+      <div class="q-text"><span class="q-number">7</span>每月还贷金额（房贷+车贷+消费贷）占月收入的比例？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">低于 30%，还款轻松无压力</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="2" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">30%–50%，有一定压力但可控</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">超过 50%，严重影响生活质量</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="7">
+      <div class="q-text"><span class="q-number">8</span>是否有信用卡分期、花呗/白条等消费贷未还清？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">从不使用或每月全额还款</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">偶尔分期，金额不大且在计划内</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">多笔分期滚动，利息负担较重</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="8">
+      <div class="q-text"><span class="q-number">9</span>你是否清楚自己所有负债的总额、利率和还款计划？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">有清晰的负债清单和还款时间表</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">大概知道总数，但没有详细规划</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">不太清楚，不敢细算</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: 保险保障 -->
+  <div class="section" data-section="3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(212,163,115,0.15);color:var(--accent);">☂️</div>
+      <div>
+        <div class="section-title">保险保障</div>
+        <div class="section-subtitle">风险来临时的安全网</div>
+      </div>
+      <div class="section-score" id="secScore3">未答</div>
+    </div>
+    <div class="question" data-q="9">
+      <div class="q-text"><span class="q-number">10</span>除社保外，你是否配置了商业医疗险或重疾险？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">已配置百万医疗+重疾，保额充足</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">只买了其中一种，或保额偏低</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">完全没有商业保险</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="10">
+      <div class="q-text"><span class="q-number">11</span>家庭经济支柱是否有定期寿险保障？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">已配置，保额覆盖家庭 5 年以上开支</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">有寿险但保额不足，或未给所有支柱配置</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">没有考虑过这个问题</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="11">
+      <div class="q-text"><span class="q-number">12</span>你是否了解自己保单的具体保障范围和免责条款？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">仔细阅读过，清楚理赔条件和流程</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">大概知道保什么，细节不太确定</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">买完就没看过，不清楚具体内容</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: 投资配置 -->
+  <div class="section" data-section="4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(233,196,106,0.15);color:#b8860b;">📈</div>
+      <div>
+        <div class="section-title">投资配置</div>
+        <div class="section-subtitle">资产增值的策略与纪律</div>
+      </div>
+      <div class="section-score" id="secScore4">未答</div>
+    </div>
+    <div class="question" data-q="12">
+      <div class="q-text"><span class="q-number">13</span>你的投资是否分散在不同类型的资产中？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">股票/基金/债券/黄金等多品类组合</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">主要集中在 1-2 类资产</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">全部押注单一品种或完全不投资</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="13">
+      <div class="q-text"><span class="q-number">14</span>今年的投资决策主要依据是什么？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">基于研究和长期策略，有明确的投资框架</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">参考专业建议，但执行不够坚定</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">跟风追热点、听消息买卖</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="14">
+      <div class="q-text"><span class="q-number">15</span>市场大幅下跌时，你的通常反应是？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">按计划持有或逢低加仓，情绪稳定</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">会焦虑犹豫，但最终没有乱操作</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">恐慌割肉，事后又后悔</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: 财务目标 -->
+  <div class="section" data-section="5">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(45,106,79,0.1);color:var(--primary-dark);">🎯</div>
+      <div>
+        <div class="section-title">财务目标</div>
+        <div class="section-subtitle">对未来是否有清晰的财务规划</div>
+      </div>
+      <div class="section-score" id="secScore5">未答</div>
+    </div>
+    <div class="question" data-q="15">
+      <div class="q-text"><span class="q-number">16</span>你是否有明确的年度储蓄/理财目标？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">有具体数字目标，并定期追踪进度</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">有模糊想法，但没有量化和跟踪</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">没有想过，走一步看一步</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="16">
+      <div class="q-text"><span class="q-number">17</span>是否为中长期目标（买房、子女教育、养老等）做了专项储备？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">已有专项账户并按计划积累</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">有意识但还没开始行动</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">觉得还早，暂时没考虑</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+    <div class="question" data-q="17">
+      <div class="q-text"><span class="q-number">18</span>今年你在理财知识学习上投入了多少精力？</div>
+      <div class="options">
+        <div class="option" data-score="3" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">持续学习，读书/课程/实践相结合</span>
+          <span class="option-tag tag-high">优秀</span>
+        </div>
+        <div class="option" data-score="1" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">偶尔看看文章视频，不够系统</span>
+          <span class="option-tag tag-mid">一般</span>
+        </div>
+        <div class="option" data-score="0" onclick="selectOption(this)">
+          <div class="radio-dot"></div>
+          <span class="option-text">几乎没有主动学习过</span>
+          <span class="option-tag tag-low">需改善</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submitBtn" onclick="showResult()" disabled>
+      <span>生成体检报告</span>
+      <span style="font-size:20px;">→</span>
+    </button>
+    <p style="margin-top:14px;font-size:13px;color:var(--text-light);" id="submitHint">请完成全部 18 道题目</p>
+  </div>
+</div>
+
+<!-- Result Panel -->
+<div class="container">
+  <div class="result-panel" id="resultPanel">
+    <div class="score-ring">
+      <svg viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="90"/>
+        <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="90"/>
+      </svg>
+      <div class="score-value">
+        <div class="score-num" id="totalScore">0</div>
+        <div class="score-unit">综合得分</div>
+      </div>
+    </div>
+    <div class="grade-badge" id="gradeBadge"></div>
+    <p class="result-desc" id="resultDesc"></p>
+    <div class="dim-bars" id="dimBars"></div>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+</div>
+
+<div class="footer">
+  本量表仅供个人财务自查参考，不构成任何投资建议<br>
+  © 2025 年终理财健康度体检
+</div>
+
+<script>
+const TOTAL_Q = 18;
+const MAX_SCORE = 54;
+const answers = {};
+const sectionNames = ['收支管理','应急储备','债务健康','保险保障','投资配置','财务目标'];
+const sectionColors = ['#2d6a4f','#2a9d8f','#e63946','#d4a373','#b8860b','#1b4332'];
+const sectionMaxScores = [9, 9, 9, 9, 9, 9];
+
+function selectOption(el) {
+  const qDiv = el.closest('.question');
+  const qIdx = parseInt(qDiv.dataset.q);
+  const score = parseInt(el.dataset.score);
+
+  qDiv.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[qIdx] = score;
+
+  updateProgress();
+  updateSectionScores();
+  checkSubmit();
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const pct = Math.round((answered / TOTAL_Q) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = pct + '%';
+}
+
+function updateSectionScores() {
+  for (let s = 0; s < 6; s++) {
+    let secTotal = 0, secCount = 0;
+    for (let q = s * 3; q < s * 3 + 3; q++) {
+      if (answers[q] !== undefined) { secTotal += answers[q]; secCount++; }
+    }
+    const badge = document.getElementById('secScore' + s);
+    if (secCount === 3) {
+      badge.textContent = secTotal + '/9';
+      badge.classList.add('active');
+    } else if (secCount > 0) {
+      badge.textContent = secCount + '/3';
+      badge.classList.remove('active');
+    } else {
+      badge.textContent = '未答';
+      badge.classList.remove('active');
+    }
+  }
+}
+
+function checkSubmit() {
+  const btn = document.getElementById('submitBtn');
+  const hint = document.getElementById('submitHint');
+  const answered = Object.keys(answers).length;
+  if (answered === TOTAL_Q) {
+    btn.disabled = false;
+    hint.textContent = '✅ 全部完成，点击查看你的理财体检报告';
+    hint.style.color = 'var(--primary)';
+  } else {
+    btn.disabled = true;
+    hint.textContent = `已完成 ${answered}/${TOTAL_Q}，还需回答 ${TOTAL_Q - answered} 题`;
+    hint.style.color = 'var(--text-light)';
+  }
+}
+
+function showResult() {
+  let total = 0;
+  const secScores = [];
+  for (let s = 0; s < 6; s++) {
+    let st = 0;
+    for (let q = s * 3; q < s * 3 + 3; q++) st += (answers[q] || 0);
+    secScores.push(st);
+    total += st;
+  }
+
+  const pct = Math.round((total / MAX_SCORE) * 100);
+  const panel = document.getElementById('resultPanel');
+  panel.classList.add('show');
+
+  // Animate score ring
+  const circumference = 2 * Math.PI * 90;
+  const offset = circumference - (pct / 100) * circumference;
+  setTimeout(() => {
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+  }, 100);
+
+  // Animate number
+  animateNumber('totalScore', 0, pct, 1200);
+
+  // Grade
+  const badge = document.getElementById('gradeBadge');
+  const desc = document.getElementById('resultDesc');
+  let grade, gradeClass, descText, ringColor;
+  if (pct >= 85) {
+    grade = '✨ 搞钱天花板'; gradeClass = 'grade-excellent'; ringColor = '#2a9d8f';
+    descText = '姐妹你这理财段位也太顶了吧！六项全能选手，记账、存钱、投资样样拿捏👏 你就是朋友圈里那个“闷声发大财”的人，继续保持这个节奏，早日实现财务自由不是梦～';
+  } else if (pct >= 65) {
+    grade = '🌟 稳稳的小富'; gradeClass = 'grade-good'; ringColor = '#2d6a4f';
+    descText = '整体状态蛮不错的！大部分功课都做到位了，就是还有几个小短板可以补一补💪 把弱项拉上来，你就是下一个理财优等生，离“睡后收入”又近了一步～';
+  } else if (pct >= 45) {
+    grade = '🫣 有点小慌'; gradeClass = 'grade-fair'; ringColor = '#f4a261';
+    descText = '别慌别慌，问题不大但也不能躺平啦！现在最该做的就是先把应急小金库攒起来，再把保险配上🛡️ 地基打稳了，后面才能安心搞钱呀～';
+  } else {
+    grade = '🆘 钱包在求救'; gradeClass = 'grade-poor'; ringColor = '#e63946';
+    descText = '宝子你的钱包已经在疯狂拍你了！赶紧停下来理一理：先搞清楚钱花哪了，再把高息债清掉，攒够3个月生活费再说别的🙅‍♀️ 现在开始完全不晚，行动起来就是赢家！';
+  }
+  badge.textContent = grade;
+  badge.className = 'grade-badge ' + gradeClass;
+  desc.textContent = descText;
+  document.getElementById('ringFill').style.stroke = ringColor;
+  document.querySelector('.score-num').style.color = ringColor;
+
+  // Dimension bars
+  const dimHtml = secScores.map((sc, i) => {
+    const dp = Math.round((sc / sectionMaxScores[i]) * 100);
+    return `<div class="dim-item">
+      <div class="dim-label">
+        <span class="dim-name">${sectionNames[i]}</span>
+        <span class="dim-val">${sc}/${sectionMaxScores[i]} (${dp}%)</span>
+      </div>
+      <div class="dim-track">
+        <div class="dim-fill" style="background:${sectionColors[i]};" data-width="${dp}%"></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('dimBars').innerHTML = dimHtml;
+
+  setTimeout(() => {
+    document.querySelectorAll('.dim-fill').forEach(el => {
+      el.style.width = el.dataset.width;
+    });
+  }, 300);
+
+  // Suggestions
+  const weakDims = secScores.map((sc, i) => ({ name: sectionNames[i], score: sc, idx: i }))
+    .filter(d => d.score < 6)
+    .sort((a, b) => a.score - b.score);
+
+  const sugMap = {
+    0: ['建立每日记账习惯，推荐使用随手记、MoneyWiz 等工具', '审视固定支出，取消不必要的订阅和服务', '设定月度预算上限，采用信封法或 50/30/20 法则分配收入'],
+    1: ['优先积累 3 个月生活费作为紧急备用金', '将备用金转入货币基金或银行 T+0 理财产品', '设置自动转账，发薪日自动划拨到应急账户'],
+    2: ['列出所有负债清单，按利率从高到低排列', '优先偿还高息消费贷，避免以贷养贷', '控制新增负债，月供不超过收入的 30%'],
+    3: ['为家庭经济支柱配置百万医疗险和定期寿险', '梳理现有保单，确认保障范围和受益人信息', '保费支出控制在年收入的 5%-10%'],
+    4: ['学习资产配置基础理论，构建多元化投资组合', '制定投资纪律，避免情绪化交易', '从指数基金定投开始，逐步扩展投资品类'],
+    5: ['设定 SMART 财务目标：具体、可衡量、有时限', '开设专项储蓄账户，为目标单独积累资金', '每月至少阅读一本理财书籍或完成一门课程']
+  };
+
+  let sugHtml = '<div class="sug-title">💡 个性化改善建议</div><ul class="sug-list">';
+  if (weakDims.length === 0) {
+    sugHtml += '<li>各维度表现均衡，建议进一步提升投资深度和财务传承规划</li>';
+    sugHtml += '<li>关注税务优化和资产保全策略，让财富稳健增长</li>';
+  } else {
+    weakDims.slice(0, 3).forEach(d => {
+      sugMap[d.idx].forEach(s => { sugHtml += `<li><strong>${d.name}：</strong>${s}</li>`; });
+    });
+  }
+  sugHtml += '</ul>';
+  document.getElementById('suggestions').innerHTML = sugHtml;
+
+  // Scroll to result
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function animateNumber(id, start, end, duration) {
+  const el = document.getElementById(id);
+  const startTime = performance.now();
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(start + (end - start) * eased);
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+</script>
+</body>
+</html>
